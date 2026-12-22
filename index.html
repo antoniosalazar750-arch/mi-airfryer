@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Airfryer</title>
+<meta name="claude:search" content="Aplicación de recetas para airfryer con 489 recetas en español: 330 clásicas, 100 mediterráneas, 25 postres fit y 34 de microondas. Se busca por nombre o por ingredientes que tienes en casa, se abre cada receta con ingredientes, pasos y un temporizador, y se guardan favoritas. Incluye plan de comidas de 8 días con lista de compras, tabla de tiempos y temperaturas, y manual de limpieza. Diseño rojo pimentón con acento verde albahaca, tipo recetario de cocina.">
+<meta name="theme-color" content="#c83d22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Airfryer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#241a16,#f1e9e4);--mute:light-dark(#6b5c55,#b4a59d);--r:#c83d22;--r2:light-dark(#fbece7,#2a1b16);--g:light-dark(#2e7d4a,#5cbf7c);--line:light-dark(#efdcd4,#33261f);--card:light-dark(#ffffff,#1c1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:800;line-height:1.05;margin:0 0 10px}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(26px,5vw,34px)}h3{font-size:20px;line-height:1.2}
+p{margin:0 0 12px}.mute{color:var(--mute)}.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--r);color:#fff;position:sticky;top:0;z-index:6}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+header b{font:800 20px Outfit,sans-serif;white-space:nowrap}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;justify-content:flex-end;scrollbar-width:none}
+nav a{text-decoration:none;color:#ffffffd0;font-weight:600;font-size:14px;padding:9px 11px;border-radius:10px;white-space:nowrap;flex:none}
+nav a.on{background:#ffffff26;color:#fff}
+@media(max-width:700px){header b{display:none}nav{justify-content:flex-start}}
+</style>
+<header><div class="wrap"><b>Mi Airfryer</b><nav id="nav">
+<a href="#inicio">Inicio</a><a href="#recetas">Recetas</a><a href="#favoritas">Favoritas</a><a href="#plan">Plan 8 días</a><a href="#tiempos">Tiempos</a><a href="#limpieza">Limpieza</a><a href="#consejos">Consejos</a></nav><button type="button" class="inst" id="instH" hidden>Instalar</button></div></header>
+
+<style>
+.hero{background:var(--r);color:#fff;padding:22px 0 34px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:200px}}
+.hero p{color:#ffffffde;font-size:17px}
+.hero svg{width:100%;height:auto;display:block;max-height:330px}
+.sbox{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px;margin-top:14px}
+.sbox input{flex:1;border:0;background:transparent;color:#241a16;padding:10px 10px;outline:none}
+.sbox button{flex:none}
+.btn{appearance:none;border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--r);color:#fff;line-height:1.2;text-align:center}
+.btn.w{background:#fff;color:var(--r)}.btn.g{background:var(--g);color:#fff}.btn.o{background:transparent;border:1.5px solid currentColor;color:inherit}
+.btn.s{min-height:40px;padding:0 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:#ffffffd0}.stats b{color:#fff;font:800 22px Outfit,sans-serif;display:block}
+</style>
+<main id="view"><section class="hero"><div class="wrap"><div><h1>¿Qué cocinamos hoy?</h1><p>Cargando recetas…</p></div></div></section></main>
+
+<style>
+.band{padding:28px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--r);border-color:var(--r);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.rc{display:block;text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card);position:relative}
+.rc small{display:block;color:var(--mute);font-size:13px}
+.rc b{display:block;font-size:17px;line-height:1.3;margin:3px 0 8px;padding-right:22px}
+.rc .st{position:absolute;top:12px;right:12px;color:var(--r);font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:13px;font-weight:600;background:var(--r2);border-radius:99px;padding:3px 10px}
+.meta span.hit{background:color-mix(in srgb,var(--g) 18%,var(--card));color:var(--ink)}
+.fbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.fbar input,.fbar select{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 13px}
+.more{display:flex;justify-content:center;margin-top:16px}
+.tip{background:var(--r2);border-radius:16px;padding:16px;margin-top:14px}
+</style>
+
+<style>
+.rhead{background:var(--r2);padding:22px 0}
+.rgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:22px;margin-top:20px}
+@media(max-width:720px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.ing label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ing input{width:20px;height:20px;accent-color:var(--g);flex:none;margin-top:2px}
+.ing label:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.stp{list-style:none;padding:0;margin:0;counter-reset:s}
+.stp li{position:relative;padding:12px 12px 12px 52px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.stp li::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:11px;width:28px;height:28px;border-radius:50%;background:var(--r);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.stp li.ok{opacity:.55}.stp li.ok::before{content:"✓";background:var(--g)}
+.stp li button{margin-top:8px}
+.back{font-size:14px;color:var(--mute);text-decoration:none}
+</style>
+
+<style>
+.day{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;background:var(--card)}
+.day h3{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.meal{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;align-items:center}
+.meal small{color:var(--r);font-weight:700;font-size:13px}.meal span{font-weight:500}.meal em{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.shop div{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--g);flex:none;margin-top:2px}
+.ck:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.tt{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.tt th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tt td:nth-child(2),.tt td:nth-child(3){white-space:nowrap;font-weight:600}
+.tt tr[data-tm]{cursor:pointer}.tt tr[data-tm]:hover td{background:var(--r2)}
+@media(max-width:600px){.tt thead{display:none}.tt tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.tt td{border:0;padding:0}.tt td:nth-child(4){grid-column:1/-1;color:var(--mute);font-size:14px}}
+.list{margin:8px 0 0;padding-left:20px}.list li{margin-bottom:6px}
+.bad li::marker{content:"✕  ";color:var(--r)}
+</style>
+
+<style>
+#tbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+#tbar.on{display:flex}#tbar.end{background:var(--g);color:#fff}
+#tbar b{font:800 28px Outfit,sans-serif;min-width:86px}#tbar span{flex:1;font-size:14px;line-height:1.3}
+#tbar button{background:#ffffff22;color:inherit;border:0;border-radius:10px;min-height:42px;padding:0 12px;font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+footer{padding:20px 0 100px;font-size:13px;color:var(--mute)}
+</style>
+<style>
+.inst{flex:none;background:#fff;color:var(--r);border:0;border-radius:10px;font-weight:700;font-size:14px;padding:8px 12px;cursor:pointer}
+.icard{display:flex;gap:14px;align-items:center;background:var(--r2);border-radius:18px;padding:14px;margin-top:4px}
+.icard img{width:56px;height:56px;border-radius:14px;flex:none}
+.icard div{flex:1}.icard b{display:block;font-size:16px}.icard span{font-size:14px;color:var(--mute)}
+#sheet{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .in{background:var(--bg);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px 28px;max-height:88vh;overflow:auto}
+#sheet ol{padding:0;margin:14px 0;list-style:none;counter-reset:k}
+#sheet li{position:relative;padding:10px 0 10px 46px;border-bottom:1px solid var(--line)}
+#sheet li::before{counter-increment:k;content:counter(k);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--r);color:#fff;display:grid;place-items:center;font-weight:700}
+.kbd{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:8px;padding:1px 7px;font-weight:600;white-space:nowrap}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="in"><h3 id="shT">Instala Mi Airfryer</h3><div id="shB"></div><button class="btn" type="button" id="shX" style="width:100%">Entendido</button></div></div>
+<div id="tbar" role="timer" aria-live="polite"><b id="tbt">0:00</b><span id="tbl"></span><button type="button" id="tbp">Pausar</button><button type="button" id="tbx" aria-label="Cerrar temporizador">✕</button></div>
+<div class="toast" id="toast" role="status"></div>
+<footer><div class="wrap">Los tiempos son de referencia para una airfryer de 4 a 6 litros: revisa la comida 2 minutos antes del final. Tus favoritas y listas se guardan solo en este dispositivo.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const KEY="afry-v1";let S={fav:[],done:[],plan:{},shop:{},clean:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)};
+let R=[],BY={};
+const BOOK={a:"330 recetas",m:"Mediterráneas",f:"Postres fit",w:"Microondas"};
+const COL=[["todas","Todas"],["Desayunos","Desayunos"],["Meriendas y bocaditos","Meriendas"],["Almuerzos y cenas","Almuerzos y cenas"],["Sándwiches, hamburguesas y wraps","Sándwiches y wraps"],["Clásicos en versión airfryer","Clásicos"],["Recetas con personalidad","Con personalidad"],["Postres fáciles","Postres"],["Platos para compartir","Para compartir"],["b:m","Mediterráneas"],["b:f","Postres fit"],["b:w","Microondas"]];
+let F={col:"todas",q:"",max:0,lim:48,have:""};
+
+/* ===== Data from the guides ===== */
+const PLAN=[["Arranque fácil",[1,86,42,121]],["Sabor de casa",[4,99,43,118]],["Día ligero",[5,91,67,127]],["Antojo controlado",[11,104,64,114]],["Clásicos renovados",[3,106,59,131]],["Fin de semana",[2,110,45,119]],["Domingo en familia",[25,90,259,133]],["Cierre redondo",[36,120,49,141]]];
+const MEALS=["Desayuno","Almuerzo","Merienda","Cena"];
+const PREP=["Cocina la quinua y el arroz integral de la semana y guárdalos en el refrigerador (hasta 4 días).","Lava y corta pimientos, zanahorias, calabacines y cebolla; guárdalos en recipientes herméticos.","Deja marinando el pollo del día 6 (pollo a la brasa) en una bolsa con cierre.","Haz los huevos duros y la granola o la avena de los desayunos."];
+const SHOP=[["Proteínas",["Huevos (2 docenas)","Pechugas de pollo (aprox. 2 kg)","Pollo entero o en cuartos (1)","Carne molida de res (600 g)","Bifes finos para milanesa (4)","Lomo de cerdo (600 g)","Filetes de salmón (2)","Filetes de pescado blanco (4)","Atún en lata (4)","Garbanzos en lata (1)","Jamón en lonjas"]],["Frutas y verduras",["Espárragos (1 manojo)","Zanahorias","Calabacines (3)","Pimientos (6)","Cebollas","Tomates","Espinaca","Palta","Brócoli","Berenjenas (3)","Camotes (2)","Plátanos maduros y verdes","Manzanas (5)","Limones","Kale","Ajo","Hierbas frescas"]],["Despensa",["Pan de molde e integral","Tortillas de harina y de maíz","Avena en hojuelas","Quinua","Arroz integral","Pan rallado","Masa para tequeños o hojaldre","Salsa de tomate","Salsa de soya y teriyaki","Mostaza y miel","Aceite de oliva y aceite en spray","Especias: pimentón, comino, orégano, canela"]],["Lácteos",["Leche","Queso rallado y mozzarella","Queso fresco","Queso blanco para tequeños","Yogur natural"]]];
+const TIMES=[["Pollo",[["Pechuga deshuesada (entera)",190,"16–20","Aplana a grosor parejo; reposa 5 min."],["Pechuga en cubos",200,"10–12","Agita a la mitad."],["Muslos con hueso",200,"22–25","Piel hacia arriba al final."],["Muslos deshuesados",190,"16–18","Ideales para marinar."],["Alitas",200,"20–25","Seca la piel; salsa al final."],["Pollo entero (1,5 kg)",180,"50–60","Voltea a la mitad."],["Milanesa / empanizado",200,"12–15","Rocía aceite por ambos lados."],["Nuggets congelados",200,"8–10","Sin descongelar."]]],
+["Res y cerdo",[["Hamburguesa (150 g)",200,"10–12","Hunde un poco el centro."],["Bistec 2 cm (término medio)",200,"8–10","Reposa 5 min."],["Lomo de cerdo entero",190,"22–25","63 °C en el centro."],["Chuletas de cerdo",200,"12–14","Voltea a la mitad."],["Costillas de cerdo",180,"30–35","Salsa los últimos 5 min a 200 °C."],["Albóndigas",190,"10–12","Agita a la mitad."],["Salchichas y chorizos",200,"10–14","Pincha antes de cocinar."],["Tocino",180,"6–9","Agua en la bandeja reduce el humo."]]],
+["Pescados",[["Filete de salmón",200,"8–12","Piel hacia abajo."],["Filete de pescado blanco",190,"8–10","Sobre papel perforado."],["Pescado empanizado",200,"10–12","Rocía aceite."],["Camarones / langostinos",200,"6–8","Listos cuando se ponen rosados."],["Calamares en anillos",200,"7–8","No te pases: se endurecen."],["Palitos de pescado congelados",200,"9–11","Sin descongelar."]]],
+["Verduras",[["Papas fritas caseras",200,"18–22","Remoja y seca bien antes."],["Papas en gajos",200,"20–25","Agita cada 6 min."],["Papas fritas congeladas",200,"15–18","No llenes más de media canasta."],["Camote en bastones",200,"15–18","Corta parejo."],["Brócoli / coliflor",200,"10–15","Poco aceite."],["Calabacín en rodajas",200,"10–12","Sal al final."],["Pimientos",200,"10–18","Enteros para pelar: 18 min."],["Champiñones",200,"8–10","No los laves en exceso."],["Espárragos",200,"7–8","Rocía aceite y sal."],["Berenjena en rodajas",200,"10–12","Sala y seca antes."],["Choclo / mazorca",200,"13–15","Gira a la mitad."],["Plátano verde (tostones)",200,"8 + 7","Aplasta entre las dos cocciones."]]],
+["Masas y huevos",[["Huevos duros",130,"13","Yema cremosa: 10 min."],["Huevo en molde",180,"6–8","Engrasa el molde."],["Empanadas",190,"10–12","Pinta con huevo."],["Tequeños / rollitos",190,"9–10","Sella bien la masa."],["Pan de ajo / tostadas",190,"4–5","Vigila: se doran rápido."],["Pizza pequeña",200,"8–10","Precocina la base 4 min."],["Croquetas (crudas)",200,"10","Bien frías antes de empanizar."],["Croquetas congeladas",200,"10–12","Sin descongelar."]]],
+["Postres",[["Bizcocho en molde",160,"22–28","Prueba con un palillo."],["Muffins",160,"10–14","Llena los moldes a 3/4."],["Galletas",160,"7–9","En tandas, sobre papel."],["Brownie",160,"16–18","Centro algo húmedo."],["Manzanas / peras asadas",180,"12–15","Con canela y miel."],["Hojaldre relleno",180,"9–12","Pinta con huevo."]]],
+["Recalentar",[["Pizza del día anterior",180,"3–4","Queda crocante, no gomosa."],["Papas fritas",200,"3–5","Agita a la mitad."],["Pollo frito / empanizado",180,"5–7","Recupera lo crocante."],["Empanadas",170,"4–5","Por dentro bien caliente."],["Pan",160,"2–3","Rocía unas gotas de agua."]]]];
+const CLEAN=[["Después de cada uso · 5 min","d",["Desenchufa y deja enfriar.","Retira canasta y bandeja; tira la grasa en papel absorbente a la basura, nunca al desagüe.","Lava canasta y bandeja con agua tibia, detergente y esponja suave.","Pasa un paño húmedo por dentro de la cámara y por fuera.","Seca todo muy bien antes de armar."]],
+["Limpieza profunda semanal · 20 min","s",["Remoja la canasta 15 min en la bandeja con agua caliente y una cucharada de detergente.","Prepara una pasta con 2 cucharadas de bicarbonato y 1 de agua.","Con el aparato frío, inclínalo y limpia la resistencia con cepillo suave y un poco de pasta.","Retira la pasta con un paño apenas húmedo hasta que no queden residuos.","Frota canasta y bandeja con la pasta donde haya grasa endurecida.","Limpia los agujeros de la canasta con un palillo de madera.","Enjuaga, seca y deja la cámara abierta 10 min para ventilar."]],
+["Cada mes","m",["Desodoriza con limón (abajo).","Revisa el cable y la salida de aire.","Revisa el estado del antiadherente: si está rayado o se desprende, reemplaza la canasta."]]];
+
+/* ===== Timer ===== */
+let T={end:0,left:0,run:false,lab:"",iv:null},ac=null;
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.3);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function tick(){const l=T.run?(T.end-Date.now())/1000:T.left;$("tbt").textContent=fmt(l);if(T.run&&l<=0){T.run=false;clearInterval(T.iv);$("tbar").classList.add("end");$("tbt").textContent="¡Listo!";$("tbp").textContent="Otra vez";beep();toast("¡Tiempo! "+T.lab)}}
+function startTimer(min,lab){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}T.total=min*60;T.end=Date.now()+min*60000;T.run=true;T.lab=lab;$("tbl").textContent=lab;$("tbar").classList.add("on");$("tbar").classList.remove("end");$("tbp").textContent="Pausar";clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
+$("tbp").onclick=()=>{if($("tbar").classList.contains("end")){startTimer(T.total/60,T.lab);return}if(T.run){T.left=(T.end-Date.now())/1000;T.run=false;$("tbp").textContent="Seguir"}else{T.end=Date.now()+T.left*1000;T.run=true;$("tbp").textContent="Pausar"}tick()};
+$("tbx").onclick=()=>{T.run=false;clearInterval(T.iv);$("tbar").classList.remove("on","end")};
+
+/* ===== Helpers ===== */
+const meta=r=>`<div class="meta"><span>${r.p} porc.</span><span>${r.min} min</span><span>${r.tc?r.tc+" °C":esc(r.x)}</span></div>`;
+const card=(r,extra)=>`<a class="rc" href="#receta-${r.id}"><small>${BOOK[r.b]} · ${esc(r.c)}</small><b>${esc(r.t)}</b>${S.fav.includes(r.id)?'<span class="st" aria-label="Favorita">★</span>':""}${meta(r)}${extra||""}</a>`;
+function haveTerms(){return norm(F.have).split(/[,;\n]+/).map(s=>s.trim()).filter(s=>s.length>1)}
+function filtered(){const q=norm(F.q).trim(),terms=haveTerms();let L=R;
+ if(F.col.startsWith("b:"))L=L.filter(r=>r.b===F.col.slice(2));else if(F.col!=="todas")L=L.filter(r=>r.b==="a"&&r.c===F.col);
+ if(F.max)L=L.filter(r=>r.min<=F.max);
+ if(q){const ws=q.split(/\s+/);L=L.filter(r=>{const h=norm(r.t+" "+r.i.join(" "));return ws.every(w=>h.includes(w))})}
+ if(terms.length){L=L.map(r=>{const ing=norm(r.i.join(" | "));const hit=terms.filter(t=>ing.includes(t));return {r,hit}}).filter(o=>o.hit.length).sort((a,b)=>b.hit.length-a.hit.length||a.r.i.length-b.r.i.length);return L}
+ return L.map(r=>({r,hit:[]}))}
+
+/* ===== Views ===== */
+const svgFryer=`<svg viewBox="0 0 320 300" aria-hidden="true"><ellipse cx="160" cy="282" rx="118" ry="10" fill="#00000022"/><path d="M78 40h164q22 0 24 22l10 190q1 24-24 24H68q-25 0-24-24l10-190q2-22 24-22z" fill="#2a2220"/><rect x="96" y="58" width="128" height="34" rx="12" fill="#3d3230"/><circle cx="130" cy="75" r="9" fill="#ff8a5c"/><rect x="150" y="69" width="56" height="12" rx="6" fill="#6b5a55"/><path d="M70 120h180l-8 128q-2 16-18 16H96q-16 0-18-16z" fill="#433634"/><rect x="226" y="176" width="44" height="16" rx="8" fill="#2a2220"/><rect x="90" y="132" width="140" height="78" rx="14" fill="#1b1514"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${104+i*17}" y="${150-(i%3)*6}" width="10" height="${48+(i%2)*10}" rx="4" fill="#f2b33d" transform="rotate(${(i%2?8:-8)} ${109+i*17} 175)"/>`).join("")}<path d="M120 26c-8-12 8-16 0-26M160 24c-8-12 8-16 0-26M200 26c-8-12 8-16 0-26" stroke="#ffffffa0" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+function vInicio(){const pick=R[Math.floor(Math.random()*R.length)];
+ return `<section class="hero"><div class="wrap"><div><h1>¿Qué cocinamos hoy?</h1>
+ <p>${R.length} recetas para airfryer y microondas con tiempos y temperaturas exactas. Busca por platillo o por lo que tienes en el refrigerador.</p>
+ <form class="sbox" id="hs"><input id="hq" type="search" placeholder="Pollo, papas, brownie…" aria-label="Buscar receta"><button class="btn" type="submit">Buscar</button></form>
+ <div class="stats"><div><b>330</b>clásicas</div><div><b>100</b>mediterráneas</div><div><b>25</b>postres fit</div><div><b>34</b>microondas</div></div></div>${svgFryer}</div></section>
+ ${installCard()}<section class="band"><div class="wrap"><h2>¿Qué tienes en casa?</h2><p class="mute">Escribe tus ingredientes separados por comas y te muestro qué puedes cocinar.</p>
+ <form class="fbar" id="hh"><input id="hhq" type="text" placeholder="huevo, queso, espinaca" aria-label="Ingredientes que tengo"><button class="btn g" type="submit">Ver recetas</button></form></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><h2>Explora por categoría</h2><div class="chips">${COL.slice(1).map(([k,l])=>`<button class="chip" type="button" data-col="${esc(k)}">${l}</button>`).join("")}</div>
+ <div class="row" style="margin-top:6px"><button class="chip" type="button" data-max="10">Listas en 10 min o menos</button><button class="chip" type="button" data-max="15">En 15 min o menos</button></div>
+ <h3 style="margin-top:22px">Sugerencia del día</h3><div class="cards">${card(pick)}</div>
+ <div class="row" style="margin-top:12px"><button class="btn o s" type="button" id="rnd">Sorpréndeme con otra</button><a class="btn s" href="#plan">Ver el plan de 8 días</a></div></div></section>`}
+
+function vRecetas(fav){let L=fav?R.filter(r=>S.fav.includes(r.id)).map(r=>({r,hit:[]})):filtered();const terms=haveTerms();
+ const head=fav?`<h2>Tus favoritas</h2>${L.length?"":`<p class="mute">Toca ☆ en cualquier receta para guardarla aquí.</p>`}`:
+ `<h2>Recetas</h2>
+ <div class="fbar"><input id="q" type="search" value="${esc(F.q)}" placeholder="Buscar por nombre o ingrediente" aria-label="Buscar"><select id="mx" aria-label="Tiempo máximo"><option value="0">Cualquier tiempo</option>${[10,15,20,30].map(m=>`<option value="${m}"${F.max==m?" selected":""}>Hasta ${m} min</option>`).join("")}</select></div>
+ <div class="chips" style="margin-top:8px">${COL.map(([k,l])=>`<button class="chip${F.col===k?" on":""}" type="button" data-col="${esc(k)}">${l}</button>`).join("")}</div>
+ <div class="fbar" style="margin-top:4px"><input id="have" type="text" value="${esc(F.have)}" placeholder="¿Qué tienes en casa? huevo, queso…" aria-label="Ingredientes que tengo">${F.have?`<button class="btn o s" type="button" id="clrh">Quitar</button>`:""}</div>
+ <p class="mute" style="margin:10px 0 0">${L.length} recetas${terms.length?" · ordenadas por ingredientes que tienes":""}</p>`;
+ return `<section class="band"><div class="wrap">${head}<div class="cards" id="cards">${L.slice(0,F.lim).map(o=>card(o.r,o.hit.length?`<div class="meta" style="margin-top:6px"><span class="hit">Tienes ${o.hit.length} de ${o.r.i.length}: ${esc(o.hit.join(", "))}</span></div>`:"")).join("")}</div>
+ ${L.length>F.lim?`<div class="more"><button class="btn o" type="button" id="more">Ver más (${L.length-F.lim})</button></div>`:""}</div></section>`}
+
+function vReceta(id){const r=BY[id];if(!r)return vRecetas();const f=S.fav.includes(id),d=S.done.includes(id);
+ return `<section class="rhead"><div class="wrap"><a class="back" href="#recetas">← Recetas</a><p class="mute" style="margin:10px 0 4px">${BOOK[r.b]} · ${esc(r.c)} · N.º ${r.n}</p><h2>${esc(r.t)}</h2>${meta(r)}
+ <div class="row" style="margin-top:14px"><button class="btn" type="button" data-tmr="${r.min}" data-lab="${esc(r.t)}">Temporizador ${r.min} min</button><button class="btn o" type="button" id="fav" aria-pressed="${f}">${f?"★ Favorita":"☆ Guardar"}</button><button class="btn o" type="button" id="done" aria-pressed="${d}">${d?"✓ Ya la hice":"Marcar como hecha"}</button></div></div></section>
+ <section class="band" style="padding-top:6px"><div class="wrap rgrid"><div><h3>Ingredientes</h3><div class="ing">${r.i.map((x,j)=>`<label><input type="checkbox" id="i${j}"><span>${esc(x)}</span></label>`).join("")}</div>
+ ${r.b==="w"?`<div class="tip"><b>Microondas:</b> tiempos para 800 a 1000 W. Si el tuyo es de menor potencia, agrega de 15 a 30 segundos por cada minuto.</div>`:`<div class="tip"><b>Antes de empezar:</b> precalienta 3 minutos, no llenes la canasta y revisa 2 minutos antes del final.</div>`}</div>
+ <div><h3>Preparación</h3><p class="mute" style="font-size:14px">Toca cada paso al terminarlo.</p><ol class="stp">${r.s.map(x=>{const m=x.match(/(\d+)(?:\s*a\s*(\d+))?\s*minutos?/);return `<li>${esc(x)}${m?`<br><button class="btn g s" type="button" data-tmr="${m[2]||m[1]}" data-lab="${esc(r.t)}">Temporizador ${m[2]||m[1]} min</button>`:""}</li>`}).join("")}</ol></div></div></section>`}
+
+function vPlan(){const done=S.plan||{};const n=Object.values(done).filter(Boolean).length;
+ return `<section class="band"><div class="wrap"><h2>Plan de comidas de 8 días</h2><p class="mute">Desayuno, almuerzo, merienda y cena, todo en la airfryer. Las porciones van de 2 a 4 personas: ajusta a tu familia. Si un plato no te convence, cámbialo por otro de la misma categoría.</p>
+ <div class="tip"><b>Prepara el domingo (40 min)</b><ol class="list">${PREP.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+ <p style="margin-top:16px"><b>${n} de 8 días</b> completados</p>
+ ${PLAN.map(([t,ns],i)=>`<div class="day"><h3><span>Día ${i+1} · ${t}</span><label class="ck" style="padding:0;font-size:14px;font-weight:600"><input type="checkbox" data-pday="${i}"${done[i]?" checked":""}><b style="font-weight:600">Hecho</b></label></h3>${ns.map((n,j)=>{const r=BY["a"+n];return `<a class="meal" href="#receta-a${n}"><small>${MEALS[j]}</small><span>${esc(r?r.t:"")}<em>${r?r.min+" min":""}</em></span></a>`}).join("")}</div>`).join("")}
+ <h2 style="margin-top:30px">Lista de compras</h2><p class="mute">Cantidades aproximadas para 2 personas durante los 8 días. Revisa tu despensa antes de salir.</p>
+ <div class="row"><button class="btn o s" type="button" id="cpshop">Copiar lo que falta</button><button class="btn o s" type="button" id="rsshop">Desmarcar todo</button></div>
+ <div class="shop">${SHOP.map(([g,it],gi)=>`<div><h3>${g}</h3>${it.map((x,j)=>`<label class="ck"><input type="checkbox" data-shop="${gi}-${j}"${S.shop[gi+"-"+j]?" checked":""}><span>${x}</span></label>`).join("")}</div>`).join("")}</div></div></section>`}
+
+let tcat=0,tq="";
+function vTiempos(){const q=norm(tq);const rows=q?TIMES.flatMap(([c,l])=>l.map(x=>[c,...x])).filter(x=>norm(x[1]).includes(q)):TIMES[tcat][1].map(x=>[TIMES[tcat][0],...x]);
+ return `<section class="band"><div class="wrap"><h2>Tiempos y temperaturas</h2><p class="mute">Toca un alimento para iniciar el temporizador con su tiempo.</p>
+ <input id="tq" type="search" value="${esc(tq)}" placeholder="Busca un alimento: alitas, salmón, papas…" aria-label="Buscar alimento" style="width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 13px">
+ ${q?"":`<div class="chips" style="margin-top:10px">${TIMES.map(([c],i)=>`<button class="chip${i===tcat?" on":""}" type="button" data-tc="${i}">${c}</button>`).join("")}</div>`}
+ <table class="tt"><thead><tr><th>Alimento</th><th>Temp.</th><th>Tiempo</th><th>Consejo</th></tr></thead><tbody>${rows.map(([c,a,t,m,k])=>{const mm=String(m).match(/\d+/g).map(Number);const tot=String(m).includes("+")?mm.reduce((s,v)=>s+v,0):mm[mm.length-1];return `<tr data-tm="${tot}" data-lab="${esc(a)} · ${t} °C" tabindex="0"><td>${esc(a)}${q?`<small class="mute"> · ${c}</small>`:""}</td><td>${t} °C</td><td>${m} min</td><td>${esc(k)}</td></tr>`}).join("")}</tbody></table>
+ ${rows.length?"":`<p class="mute">No encontré ese alimento en la tabla. Prueba en <a href="#recetas">Recetas</a>.</p>`}
+ <div class="tip"><b>Convierte recetas de horno:</b> baja unos 20 °C y reduce el tiempo alrededor de un 20 %. 180 °C de horno = 160 °C (bizcochos) · 200 °C = 180 °C (carnes y verduras) · 220 °C = 200 °C (papas y empanizados).</div>
+ <p class="note mute" style="font-size:13px;margin-top:10px">Referencia para una airfryer de 4 a 6 litros con la canasta a media capacidad. Pollo y cerdo molido deben llegar a 75 °C en el centro.</p></div></section>`}
+
+function vLimpieza(){const wk=new Date();const wkKey=wk.getFullYear()+"-"+Math.ceil(((wk-new Date(wk.getFullYear(),0,1))/864e5+1)/7);const mo=wk.getFullYear()+"-"+(wk.getMonth()+1);const dy=wk.toDateString();
+ const key={d:dy,s:wkKey,m:mo};
+ return `<section class="band"><div class="wrap"><h2>Manual de limpieza</h2><p class="mute">La grasa acumulada se quema en cada uso: produce humo, olores y un aparato que calienta peor. Una rutina corta después de cada uso y una profunda cada semana bastan.</p>
+ <div class="tip"><b>Siempre:</b> desenchufa y espera a que se enfríe (unos 30 min). Nunca sumerjas el cuerpo principal en agua ni lo pongas bajo el chorro.</div>
+ <div class="shop">${CLEAN.map(([t,k,it])=>`<div><h3>${t}</h3>${it.map((x,j)=>{const id=k+key[k]+"-"+j;return `<label class="ck"><input type="checkbox" data-cl="${esc(id)}"${S.clean[id]?" checked":""}><span>${x}</span></label>`}).join("")}</div>`).join("")}</div>
+ <p class="mute" style="font-size:13px;margin-top:8px">Las casillas se reinician solas: cada día, cada semana y cada mes.</p>
+ <h3 style="margin-top:24px">Quitar malos olores</h3><ol class="list"><li>Pon en la bandeja medio limón en rodajas con un vaso de agua.</li><li>Haz funcionar la airfryer a 180 °C durante 5 minutos. <button class="btn g s" type="button" data-tmr="5" data-lab="Limón contra olores · 180 °C">Temporizador 5 min</button></li><li>Deja enfriar, retira y seca.</li><li>Si el olor sigue, deja dentro un recipiente con bicarbonato toda la noche, con el aparato apagado.</li></ol>
+ <h3 style="margin-top:24px">Manchas difíciles</h3><ul class="list"><li><b>Grasa endurecida:</b> pasta de bicarbonato 15 min y luego esponja suave.</li><li><b>Restos muy pegados:</b> remojo 30 min en agua caliente con detergente y un chorrito de vinagre.</li><li><b>Huellas por fuera:</b> microfibra con vinagre diluido mitad y mitad en agua.</li><li><b>Ventana de vidrio:</b> paño húmedo con bicarbonato y luego paño seco.</li></ul>
+ <h3 style="margin-top:24px">Para que se ensucie menos</h3><ul class="list"><li>Usa papel de horno perforado o moldes de silicona para salsas, queso o masas líquidas.</li><li>Usa un pulverizador de aceite rellenable: con muy poco basta.</li><li>Nunca pongas papel suelto con la airfryer vacía: el ventilador lo lleva a la resistencia.</li><li>Con carnes grasosas, pon un poco de agua en la bandeja: menos humo.</li><li>Limpia apenas se enfríe: la grasa tibia sale mucho más fácil.</li></ul>
+ <h3 style="margin-top:24px">Errores que la dañan</h3><ul class="list bad"><li>Fibra metálica, cuchillos o utensilios de metal sobre el antiadherente.</li><li>Sumergir el cuerpo principal en agua.</li><li>Limpiadores de horno agresivos o cloro.</li><li>Aceite en aerosol con propelente sobre la canasta (deja una capa pegajosa).</li><li>Guardar la canasta húmeda.</li><li>Tapar la salida de aire: deja 10 cm libres alrededor.</li></ul>
+ <div class="tip"><b>¿Va al lavavajillas?</b> Muchas canastas sí, pero a mano el antiadherente dura más. Si el manual de tu modelo no lo indica expresamente, lávala a mano.</div></div></section>`}
+
+function vConsejos(){return `<section class="band"><div class="wrap"><h2>Consejos para acertar siempre</h2>
+ <h3 style="margin-top:14px">Las 5 reglas de oro</h3><ol class="list"><li>Precalienta 3 minutos: se dora más parejo.</li><li>No llenes la canasta: cocina en tandas para que circule el aire.</li><li>Agita o voltea a la mitad del tiempo.</li><li>Seca bien los alimentos: la humedad impide que queden crocantes.</li><li>Usa poco aceite, mejor en pulverizador.</li></ol>
+ <div class="tip"><b>Seguridad:</b> el pollo y las carnes molidas deben quedar sin partes rosadas, a 75 °C en el centro. Si tienes termómetro de cocina, úsalo.</div>
+ <h3 style="margin-top:24px">Moldes y accesorios</h3><p>Cuando una receta dice «molde», usa uno de silicona, aluminio o vidrio templado apto para airfryer que entre en tu canasta. El papel de horno perforado evita que se pegue la comida y facilita la limpieza.</p>
+ <h3 style="margin-top:24px">En el microondas</h3><p>Usa solo recipientes aptos (vidrio, cerámica o plástico marcado para microondas). Cubre con tapa o film perforado, remueve a la mitad y deja reposar 1 minuto: la cocción continúa. Nunca calientes huevos enteros con cáscara.</p>
+ <h3 style="margin-top:24px">Despensa mediterránea básica</h3><p>Aceite de oliva extra virgen, limones, ajo, orégano, tomillo y romero, comino y pimentón, garbanzos y lentejas, tomates en conserva, aceitunas, queso feta, yogur griego y frutos secos.</p>
+ <h3 style="margin-top:24px">Cambios inteligentes para postres más ligeros</h3><ul class="list"><li>Harina de trigo → harina de avena (licúa avena en hojuelas).</li><li>Azúcar → plátano maduro, dátiles o un poco de miel.</li><li>Mantequilla → yogur griego o aceite de coco en menor cantidad.</li><li>Chocolate con leche → chocolate 70 % o cacao puro.</li></ul>
+ <p class="mute" style="font-size:13px">Los postres fit son una alternativa más ligera y no sustituyen la orientación de un nutricionista.</p></div></section>`}
+
+
+/* ===== Install (PWA) ===== */
+const UA=navigator.userAgent||"";
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(UA);
+const inApp=/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat/i.test(UA);
+const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+let deferred=null;
+const canShowInstall=()=>!standalone()&&(deferred||isIOS||isAndroid);
+function syncInstall(){const h=$("instH");if(h)h.hidden=!canShowInstall();const c=$("icard");if(c)c.hidden=!canShowInstall()}
+function installCard(){return `<section class="band" style="padding-bottom:0" id="icard"${canShowInstall()?"":" hidden"}><div class="wrap"><div class="icard"><img src="icon-192.png" alt=""><div><b>Tenla en tu pantalla de inicio</b><span>Ábrela con un toque, como cualquier app, y úsala aunque no tengas internet.</span></div><button class="btn s" type="button" data-inst="1">Instalar</button></div></div></section>`}
+function openSheet(html){$("shB").innerHTML=html;$("sheet").classList.add("on")}
+$("shX").onclick=()=>$("sheet").classList.remove("on");
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").classList.remove("on")});
+const shareIco=`<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1v11M4 5l4-4 4 4M3 8H1v9h14V8h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+async function doInstall(){
+ if(deferred){deferred.prompt();try{const r=await deferred.userChoice;if(r.outcome==="accepted")toast("¡Listo! Búscala en tu pantalla de inicio")}catch(e){}deferred=null;syncInstall();return}
+ if(inApp){openSheet(`<p>Estás dentro de otra app (Instagram, Facebook o TikTok) y desde aquí no se puede instalar.</p><ol><li>Toca el menú <span class="kbd">⋯</span> o <span class="kbd">⋮</span> de arriba.</li><li>Elige <b>Abrir en el navegador</b> (Safari o Chrome).</li><li>Ahí vuelve a tocar <b>Instalar</b>.</li></ol>`);return}
+ if(isIOS){openSheet(`<p>En iPhone se instala desde el menú de compartir. Toma 10 segundos:</p><ol><li>Toca el botón <span class="kbd">${shareIco} Compartir</span> (abajo en Safari, o arriba a la derecha en Chrome).</li><li>Desliza hacia abajo y toca <b>Agregar a inicio</b>.</li><li>Toca <b>Agregar</b>. El icono aparece en tu pantalla de inicio.</li></ol>`);return}
+ openSheet(`<ol><li>Toca el menú <span class="kbd">⋮</span> de Chrome, arriba a la derecha.</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li><li>Confirma con <b>Instalar</b>.</li></ol>`)}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;syncInstall()});
+addEventListener("appinstalled",()=>{deferred=null;syncInstall()});
+$("instH").onclick=doInstall;
+document.addEventListener("click",e=>{if(e.target.closest("[data-inst]"))doInstall()});
+syncInstall();
+if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+
+/* ===== Router & events ===== */
+const view=$("view");
+function route(keep){const h=(location.hash||"#inicio").slice(1);const sec=h.startsWith("receta-")?"recetas":h;
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+sec));
+ view.innerHTML=h==="recetas"?vRecetas():h==="favoritas"?vRecetas(true):h.startsWith("receta-")?vReceta(h.slice(7)):h==="plan"?vPlan():h==="tiempos"?vTiempos():h==="limpieza"?vLimpieza():h==="consejos"?vConsejos():vInicio();
+ if(!keep)window.scrollTo(0,0)}
+addEventListener("hashchange",()=>route());
+const go=h=>{if(location.hash===h)route();else location.hash=h};
+view.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="hs"){F.q=$("hq").value;F.col="todas";F.max=0;F.have="";F.lim=48;go("#recetas")}if(e.target.id==="hh"){F.have=$("hhq").value;F.q="";F.col="todas";F.max=0;F.lim=48;go("#recetas")}});
+let deb;
+function refreshList(){const y=scrollY,a=document.activeElement?.id,pos=document.activeElement?.selectionStart;route(true);scrollTo(0,y);if(a&&$(a)){$(a).focus();try{$(a).setSelectionRange(pos,pos)}catch(e){}}}
+view.addEventListener("input",e=>{const t=e.target;
+ if(t.id==="q"||t.id==="have"){F[t.id==="q"?"q":"have"]=t.value;F.lim=48;clearTimeout(deb);deb=setTimeout(refreshList,220)}
+ if(t.id==="tq"){tq=t.value;clearTimeout(deb);deb=setTimeout(()=>{const a=$("tq").selectionStart;route(true);$("tq").focus();$("tq").setSelectionRange(a,a)},200)}});
+view.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="mx"){F.max=+t.value;F.lim=48;refreshList()}
+ if(t.dataset.pday){S.plan[t.dataset.pday]=t.checked;save();refreshList()}
+ if(t.dataset.shop){S.shop[t.dataset.shop]=t.checked;save()}
+ if(t.dataset.cl){S.clean[t.dataset.cl]=t.checked;save()}});
+view.addEventListener("click",e=>{const b=e.target.closest("button,li,tr[data-tm]");if(!b)return;
+ if(b.dataset.tmr){e.stopPropagation();startTimer(+b.dataset.tmr,b.dataset.lab);return}
+ if(b.tagName==="TR"){startTimer(+b.dataset.tm,b.dataset.lab);return}
+ if(b.tagName==="LI"&&b.closest(".stp")){b.classList.toggle("ok");return}
+ if(b.dataset.col){F.col=b.dataset.col;F.lim=48;if(location.hash!=="#recetas"){F.q="";F.have="";F.max=0;go("#recetas")}else refreshList()}
+ if(b.dataset.max){F.max=+b.dataset.max;F.col="todas";F.q="";F.have="";F.lim=48;go("#recetas")}
+ if(b.dataset.tc){tcat=+b.dataset.tc;route(true)}
+ if(b.id==="more"){F.lim+=48;refreshList()}
+ if(b.id==="clrh"){F.have="";refreshList()}
+ if(b.id==="rnd"){route(true)}
+ if(b.id==="fav"||b.id==="done"){const id=location.hash.slice(8),k=b.id==="fav"?"fav":"done";const a=S[k];const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);save();refreshList();toast(k==="fav"?(i>=0?"Quitada de favoritas":"Guardada en favoritas"):(i>=0?"Desmarcada":"¡Bien hecho!"))}
+ if(b.id==="cpshop"){const txt=SHOP.flatMap(([g,it],gi)=>it.filter((_,j)=>!S.shop[gi+"-"+j]).map(x=>"☐ "+x)).join("\n");try{navigator.clipboard.writeText(txt).then(()=>toast("Lista copiada"),()=>toast("No se pudo copiar"))}catch(x){toast("No se pudo copiar")}}
+ if(b.id==="rsshop"){S.shop={};save();refreshList()}});
+view.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-tm]"))startTimer(+e.target.dataset.tm,e.target.dataset.lab)});
+
+fetch("recetas.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{R=d;R.forEach(r=>BY[r.id]=r);route()}).catch(()=>{view.innerHTML=`<section class="band"><div class="wrap"><h2>No se pudieron cargar las recetas</h2><p class="mute">Revisa tu conexión y vuelve a abrir la página.</p></div></section>`});
+}
+</script>
+</body>
+</html>
